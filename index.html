@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,">
+<title>澳門回歸知識問答</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#0d3a51;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;background:linear-gradient(#b9edff,#f7fcfd 73%,#abeadd 73%);min-height:100svh;display:grid;place-items:center;padding:20px}
+svg{position:fixed;bottom:0;left:0;width:100%;height:44%;z-index:-1}
+main{width:min(480px,100%);background:white;border-radius:24px;padding:clamp(24px,5vw,44px);box-shadow:0 24px 70px #0c506a25}
+header{font-size:16px;color:#067568;font-weight:bold;letter-spacing:.14em}
+h1{font-size:clamp(26px,6vw,39px);margin:.3em 0 .56em;letter-spacing:.02em}
+p{line-height:1.75;margin:.6em 0}
+button{display:block;border:0;border-radius:14px;width:100%;min-height:58px;margin:24px auto 14px;background:#00695e;color:white;font:inherit;font-size:19px;font-weight:bold;cursor:pointer}
+button:hover{background:#00524c}button:focus-visible{outline:4px solid #ffba21}button:disabled{opacity:.65}
+small{display:block;color:#455f70;text-align:center;line-height:1.55}
+output:not(:empty){display:block;color:#a32622;margin-top:15px}
+iframe{border:0;position:fixed;inset:0;width:100%;height:100%;background:#e6fbff}
+</style></head>
+<body>
+<svg viewBox="0 0 1500 410" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path fill="#81c6ca" d="M0 180Q180 30 430 144T900 150T1500 155V410H0Z"/>
+<g stroke="#fcfefc" fill="none"><path stroke-width="14" d="M0 207Q220 178 525 202T1500 193M221 245V43L257 245M1280 240V76L1314 240"/>
+<path stroke-width="4" d="M15 200L222 45L400 191M68 197L222 57L350 192M115 195L222 68L306 192M1077 204L1280 76L1495 193M1138 206L1280 90L1434 194M1198 206L1280 101L1383 195"/></g>
+<path fill="#29b5ba" d="M0 240Q300 222 650 244T1500 239V410H0Z"/>
+<path fill="#78e0cf" d="M0 294Q340 358 780 302T1500 295V410H0Z"/>
+<path fill="#b2f4e6" d="M0 360Q260 309 765 370T1500 347V410H0Z"/></svg>
+<main>
+<header>12 · 20　澳門回歸紀念日</header>
+<h1>澳門回歸知識問答</h1>
+<p>請選擇老師電腦上的 <strong>Quiz-V3.html</strong>，載入題目、圖片及國語旁白。</p>
+<input type="file" accept=".html" hidden id="source"><button type="button">選擇問答檔案</button>
+<small>檔案只在這部裝置開啟，不會上傳。<br>若收到 ZIP 壓縮檔，請先解壓。</small>
+<output role="alert"></output>
+</main>
+<script>
+const source=document.querySelector('input'),button=document.querySelector('button'),msg=document.querySelector('output')
+button.onclick=()=>source.click()
+source.onchange=async()=>{
+ const file=source.files[0]
+ if(!file)return
+ button.disabled=true;button.textContent='正在核對檔案…';msg.textContent=''
+ try{
+  if(file.size!==33762508)throw Error('size')
+  const bytes=await file.arrayBuffer()
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+  if(hash!=='f63b8163b688af99690d47a4b89fe6b28962acb6807871bd1b32131c8491eef4')throw Error('hash')
+  const frame=document.createElement('iframe')
+  frame.allowFullscreen=true;frame.allow='autoplay; fullscreen';frame.title='澳門回歸知識問答'
+  frame.src=URL.createObjectURL(new Blob([bytes],{type:'text/html;charset=utf-8'}))
+  document.body.replaceChildren(frame)
+ }catch{
+  msg.textContent='請選擇包含國語旁白的版本 3 單一離線檔案（約 34 MB）。'
+  button.disabled=false;button.textContent='重新選擇檔案';source.value=''
+ }
+}
+</script>
+</body></html>
