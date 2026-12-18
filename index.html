@@ -26,9 +26,10 @@
 let bank,clips={}
 ;(()=>{
  const gate=document.getElementById('gate'),form=gate.querySelector('form'),pass=form.querySelector('input'),button=form.querySelector('button'),status=form.querySelector('output'),error=document.getElementById('error')
- const enc=new TextEncoder(), cache='quiz-tab-key'
+ const revision='941c32e02027014f',enc=new TextEncoder(), cache='quiz-tab-key-'+revision
+ try{sessionStorage.removeItem('quiz-tab-key')}catch{}
  async function readBytes(path){
-  const response=await fetch(path)
+  const response=await fetch(path+'?v='+revision)
   if(!response.ok)throw Error('network')
   return new Uint8Array(await response.arrayBuffer())
  }
