@@ -1,59 +1,79 @@
 <!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,">
-<title>澳門回歸知識問答</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;color:#0d3a51;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;background:linear-gradient(#b9edff,#f7fcfd 73%,#abeadd 73%);min-height:100svh;display:grid;place-items:center;padding:20px}
-svg{position:fixed;bottom:0;left:0;width:100%;height:44%;z-index:-1}
-main{width:min(480px,100%);background:white;border-radius:24px;padding:clamp(24px,5vw,44px);box-shadow:0 24px 70px #0c506a25}
-header{font-size:16px;color:#067568;font-weight:bold;letter-spacing:.14em}
-h1{font-size:clamp(26px,6vw,39px);margin:.3em 0 .56em;letter-spacing:.02em}
-p{line-height:1.75;margin:.6em 0}
-button{display:block;border:0;border-radius:14px;width:100%;min-height:58px;margin:24px auto 14px;background:#00695e;color:white;font:inherit;font-size:19px;font-weight:bold;cursor:pointer}
-button:hover{background:#00524c}button:focus-visible{outline:4px solid #ffba21}button:disabled{opacity:.65}
-small{display:block;color:#455f70;text-align:center;line-height:1.55}
-output:not(:empty){display:block;color:#a32622;margin-top:15px}
-iframe{border:0;position:fixed;inset:0;width:100%;height:100%;background:#e6fbff}
-</style></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>澳門回歸知識問答｜鄭觀應公立學校</title><link rel="icon" href="assets/crest.png">
+<link rel="stylesheet" href="styles.css"></head>
 <body>
-<svg viewBox="0 0 1500 410" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path fill="#81c6ca" d="M0 180Q180 30 430 144T900 150T1500 155V410H0Z"/>
-<g stroke="#fcfefc" fill="none"><path stroke-width="14" d="M0 207Q220 178 525 202T1500 193M221 245V43L257 245M1280 240V76L1314 240"/>
-<path stroke-width="4" d="M15 200L222 45L400 191M68 197L222 57L350 192M115 195L222 68L306 192M1077 204L1280 76L1495 193M1138 206L1280 90L1434 194M1198 206L1280 101L1383 195"/></g>
-<path fill="#29b5ba" d="M0 240Q300 222 650 244T1500 239V410H0Z"/>
-<path fill="#78e0cf" d="M0 294Q340 358 780 302T1500 295V410H0Z"/>
-<path fill="#b2f4e6" d="M0 360Q260 309 765 370T1500 347V410H0Z"/></svg>
-<main>
-<header>12 · 20　澳門回歸紀念日</header>
+<main id="app"></main>
+<dialog id="popup"></dialog>
+<div id="toast" role="status" hidden></div>
+<style>
+#gate{position:fixed;inset:0;background:linear-gradient(#f0fcff15 40%,#05667455),url('assets/macau.png') center bottom/cover;display:grid;place-items:center;padding:18px;overflow:auto;z-index:10}
+#gate form{padding:clamp(22px,4vw,44px);max-width:430px;width:100%;background:#fff;border-radius:24px;box-shadow:0 18px 66px #004c6570;color:#0c374c}
+#gate h1{font-size:clamp(24px,6vw,34px);line-height:1.3;margin:20px 0}
+#gate header{font-weight:bold;display:flex;align-items:center;gap:12px;color:#006d62}
+#gate input,#gate button{font:inherit;padding:12px;border-radius:12px;width:100%;margin-top:10px;border:1px solid #80bfc8}
+#gate label{font-weight:bold}#gate button{font-weight:bold;background:#006d64;color:white}
+#gate #error{color:#a62320}#gate #error:not(:empty),#gate output:not(:empty){display:block;margin-top:12px}
+</style>
+<section id="gate"><form>
+<header><img src="assets/crest.png" alt="" height="50">鄭觀應公立學校</header>
 <h1>澳門回歸知識問答</h1>
-<p>請選擇老師電腦上的 <strong>Quiz-V3.html</strong>，載入題目、圖片及國語旁白。</p>
-<input type="file" accept=".html" hidden id="source"><button type="button">選擇問答檔案</button>
-<small>檔案只在這部裝置開啟，不會上傳。<br>若收到 ZIP 壓縮檔，請先解壓。</small>
-<output role="alert"></output>
-</main>
+<label for="code">開啟密碼</label>
+<input id="code" type="password" autocomplete="off" spellcheck="false" required>
+<button type="submit">進入問答</button>
+<output aria-live="polite"></output><p id="error" role="alert"></p>
+</form></section>
 <script>
-const source=document.querySelector('input'),button=document.querySelector('button'),msg=document.querySelector('output')
-button.onclick=()=>source.click()
-source.onchange=async()=>{
- const file=source.files[0]
- if(!file)return
- button.disabled=true;button.textContent='正在核對檔案…';msg.textContent=''
- try{
-  if(file.size!==33762508)throw Error('size')
-  const bytes=await file.arrayBuffer()
-  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
-  if(hash!=='f63b8163b688af99690d47a4b89fe6b28962acb6807871bd1b32131c8491eef4')throw Error('hash')
-  const frame=document.createElement('iframe')
-  frame.allowFullscreen=true;frame.allow='autoplay; fullscreen';frame.title='澳門回歸知識問答'
-  frame.src=URL.createObjectURL(new Blob([bytes],{type:'text/html;charset=utf-8'}))
-  document.body.replaceChildren(frame)
- }catch{
-  msg.textContent='請選擇包含國語旁白的版本 3 單一離線檔案（約 34 MB）。'
-  button.disabled=false;button.textContent='重新選擇檔案';source.value=''
+let bank,clips={}
+;(()=>{
+ const gate=document.getElementById('gate'),form=gate.querySelector('form'),pass=form.querySelector('input'),button=form.querySelector('button'),status=form.querySelector('output'),error=document.getElementById('error')
+ const enc=new TextEncoder(), cache='quiz-tab-key'
+ async function readBytes(path){
+  const response=await fetch(path)
+  if(!response.ok)throw Error('network')
+  return new Uint8Array(await response.arrayBuffer())
  }
-}
+ const unlockQuiz=async (cached)=>{
+  if(button.disabled)return
+  error.textContent='';button.disabled=true
+  let verifying=false
+  try{
+   status.textContent='正在開啟題庫…'
+   const data=await readBytes('questions.bin')
+   const raw=cached?Uint8Array.from(atob(cached),c=>c.charCodeAt(0)):new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:data.slice(0,16),iterations:600000},await crypto.subtle.importKey('raw',enc.encode(pass.value.trim()),'PBKDF2',false,['deriveBits']),256))
+   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+   const open=(bytes,name)=>crypto.subtle.decrypt({name:'AES-GCM',additionalData:enc.encode(name),iv:bytes.slice(0,12)},key,bytes.slice(12))
+   verifying=true
+   bank=JSON.parse(new TextDecoder().decode(await open(data.slice(16),'questions.bin')))
+   verifying=false
+   try{sessionStorage.setItem(cache,btoa(String.fromCharCode(...raw)))}catch{}
+   pass.value=''
+   if(location.hash!=='#screen'){
+    const pending=bank.flatMap((_,i)=>['q'+(i+1),'a'+(i+1)])
+    let n=0,failed=false
+    status.textContent='正在載入國語旁白…'
+    await Promise.all(Array.from({length:5},async()=>{
+     while(pending.length&&!failed){
+      const id=pending.shift(),file='voice/'+id+'.bin'
+      try{const wav=await open(await readBytes(file),file)
+      clips[id]=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}))
+      status.textContent='載入國語旁白　'+(++n)+' / 36'}catch(e){failed=true;throw e}
+     }
+    }))
+   }
+   const js=document.createElement('script')
+   js.src='quiz.js'
+   await new Promise((resolve,reject)=>{js.onload=resolve;js.onerror=reject;document.body.append(js)})
+   gate.remove()
+  }catch(e){
+   try{sessionStorage.removeItem(cache)}catch{}
+   button.disabled=false;status.textContent=''
+   error.textContent=verifying?'密碼不正確，請再試一次。':'載入失敗，請檢查網絡後再試。'
+   pass.focus();pass.select()
+  }
+ }
+ form.onsubmit=event=>{event.preventDefault();unlockQuiz()}
+ try{const saved=sessionStorage.getItem(cache);if(saved)unlockQuiz(saved)}catch{}
+})()
 </script>
+
 </body></html>
